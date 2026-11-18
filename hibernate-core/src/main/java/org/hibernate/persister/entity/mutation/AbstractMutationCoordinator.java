@@ -40,7 +40,7 @@ import java.util.List;
 import java.util.function.Function;
 
 import static java.lang.System.arraycopy;
-import static org.hibernate.action.internal.EntityIdentityInsertAction.compositeGeneratedId;
+import static org.hibernate.action.internal.DelayableEntityInsertAction.compositeGeneratedId;
 import static org.hibernate.engine.jdbc.mutation.internal.ModelMutationHelper.identifiedResultsCheck;
 import static org.hibernate.sql.model.ModelMutationLogging.MODEL_MUTATION_LOGGER;
 import static org.hibernate.sql.model.internal.MutationOperationGroupFactory.manyOperations;
