@@ -69,6 +69,9 @@ public class PostInsertHandling implements PostExecutionCallback {
 
 		// 2. Update EntityEntry state after insert
 		entry.postInsert( state );
+		if ( action instanceof DelayableEntityInsertAction delayable ) {
+			delayable.completeDelayedEntityEntry( entry );
+		}
 
 		// 3. Handle generated properties (IDs, timestamps, versions, etc.) across all the tables
 		final Object id = resolveIdentifier( session );

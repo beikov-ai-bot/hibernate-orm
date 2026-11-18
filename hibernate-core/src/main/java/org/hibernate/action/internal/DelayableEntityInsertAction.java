@@ -392,6 +392,16 @@ public class DelayableEntityInsertAction extends AbstractEntityInsertAction impl
 		return isDelayed ? Status.SAVING : super.getInitialEntityEntryStatus();
 	}
 
+	/**
+	 * Move the entity entry out of the transient {@link Status#SAVING} state
+	 * used while the insert was delayed, once the insert was performed.
+	 */
+	public void completeDelayedEntityEntry(org.hibernate.engine.spi.EntityEntry entry) {
+		if ( isDelayed ) {
+			entry.setStatus( super.getInitialEntityEntryStatus() );
+		}
+	}
+
 	@Override
 	public void consumeGeneratedValue(Object generatedValue, SharedSessionContractImplementor session) {
 		getPersister().setIdentifier( getInstance(), generatedValue, session );
