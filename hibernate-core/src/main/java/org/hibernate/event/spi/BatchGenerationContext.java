@@ -18,6 +18,7 @@ import org.hibernate.generator.GenerationRequests;
 import org.hibernate.id.IdentifierGenerationException;
 import org.hibernate.persister.entity.EntityPersister;
 
+import static org.hibernate.generator.values.internal.GeneratedValuesHelper.copyGeneratedValue;
 import static org.hibernate.event.internal.EventListenerLogging.EVENT_LISTENER_LOGGER;
 import static org.hibernate.id.IdentifierGeneratorHelper.SHORT_CIRCUIT_INDICATOR;
 
@@ -155,8 +156,16 @@ public class BatchGenerationContext {
 				gen.generatedValueConsumer.consumeGeneratedValue( results[i], session );
 			}
 			else {
-				gen.state[gen.propertyIndex] = results[i];
-				gen.persister.setValue( gen.owner, gen.propertyIndex, results[i] );
+				final Object generatedValue = results[i];
+				final var type = gen.persister.getPropertyTypes()[gen.propertyIndex];
+				// keep the entity's own instance of a mutable value (an embeddable)
+				gen.persister.setValue( gen.owner, gen.propertyIndex,
+						type.isMutable()
+								? copyGeneratedValue( type, generatedValue,
+										gen.persister.getValue( gen.owner, gen.propertyIndex ), gen.owner, session )
+								: generatedValue );
+				// the snapshot must not share a mutable value (an embeddable) with the entity
+				gen.state[gen.propertyIndex] = type.deepCopy( generatedValue, session.getFactory() );
 			}
 		}
 	}
