@@ -129,6 +129,11 @@ public sealed class EntityKey implements Serializable permits TemporalEntityKey 
 
 	private boolean sameIdentifier(final EntityKey otherKey) {
 		final Type identifierType;
+		if ( this.identifier instanceof DelayedPostInsertIdentifier
+				|| otherKey.identifier instanceof DelayedPostInsertIdentifier ) {
+			// A delayed identifier is not a value of the identifier type
+			return this.identifier.equals( otherKey.identifier );
+		}
 		return this.identifier == otherKey.identifier || (
 				(identifierType = persister.getIdentifierType().getTypeForEqualsHashCode()) == null && identifier.equals( otherKey.identifier )
 						|| identifierType != null && identifierType.isEqual( otherKey.identifier, this.identifier, persister.getFactory() ) );
